@@ -3,7 +3,8 @@
 Flight energy and wind budget for small drones. Out-and-back legs, real headwind
 arithmetic, and the wind speed at which a plan stops working.
 
-Open `index.html` in a browser. No build step, no network calls, no account.
+**Live: <https://jin010511.github.io/SkyBudget/>** — open `index.html` in a browser,
+or clone the folder and open it offline. No build step, no network calls, no account.
 
 ## Why
 
