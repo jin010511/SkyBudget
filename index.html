@@ -3,199 +3,338 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SkyBudget — flight energy & wind budget for small drones</title>
+<title>SkyBudget — flight energy &amp; wind budget for small drones</title>
 <style>
   :root {
     --ink: #12171f;
     --muted: #5b6675;
     --line: #dde3ea;
-    --bg: #f6f8fb;
+    --bg: #f4f7fa;
     --card: #ffffff;
-    --go: #0f7b4f;
-    --caution: #9a6200;
-    --stop: #a3231d;
-    --accent: #1d4ed8;
+    --go: #12b76a;      --go-ink: #06703f;      --go-tint: #e8f8f0;
+    --caution: #f79009; --caution-ink: #8a4b00; --caution-tint: #fef4e3;
+    --stop: #d92d20;    --stop-ink: #9b1c13;    --stop-tint: #fdeceb;
+    --accent: #06aed4;  --accent-ink: #04738c;
   }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: var(--ink);
-    background: var(--bg);
+    background:
+      radial-gradient(1200px 420px at 78% -180px, #e4f6fb 0%, rgba(228,246,251,0) 70%),
+      var(--bg);
+    min-height: 100vh;
   }
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ---------- header ---------- */
   header {
-    padding: 28px 24px 18px;
+    display: flex; align-items: center; gap: 22px;
+    padding: 22px 42px 20px;
     border-bottom: 1px solid var(--line);
-    background: var(--card);
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(6px);
   }
-  header h1 { margin: 0; font-size: 26px; letter-spacing: -0.3px; }
-  header h1 span { color: var(--accent); }
-  header p { margin: 6px 0 0; color: var(--muted); max-width: 720px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand .mark { width: 30px; height: 30px; color: var(--accent-ink); display: block; }
+  .brand em { font-style: normal; color: var(--accent-ink); }
+  .tag { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .metas { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; letter-spacing: .02em; }
+  .metas span { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; }
+  .metas span.dot { border: 0; background: none; padding: 0; color: #b6c0cc; }
+
+  /* ---------- layout ---------- */
   main {
+    flex: 1;
     display: grid;
-    grid-template-columns: minmax(320px, 420px) 1fr;
-    gap: 20px;
-    padding: 20px 24px 48px;
-    max-width: 1180px;
-    margin: 0 auto;
+    grid-template-columns: 432px minmax(0, 1fr) 484px;
+    gap: 22px;
+    padding: 24px 42px 34px;
+    align-items: start;
   }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .card {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 18px;
+    border-radius: 14px;
+    padding: 22px 22px 20px;
+    box-shadow: 0 1px 2px rgba(18,23,31,.03);
   }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 14px; }
-  .field { margin-bottom: 14px; }
-  .field label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-  .field label b { color: var(--ink); font-weight: 600; }
-  .field input[type="range"] { width: 100%; accent-color: var(--accent); }
-  .field input[type="number"] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
-  button {
-    font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
+  .card + .card { margin-top: 0; }
+
+  h2 {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .13em;
+    color: var(--muted); margin: 0 0 16px;
+  }
+  h2 .n { color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  h2 .rule { flex: 1; height: 1px; background: var(--line); }
+
+  /* ---------- inputs ---------- */
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+  .presets.tight { margin: 0; }
+  .presets button {
+    font: inherit; font-size: 13.5px; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
     background: #fff; padding: 7px 12px; color: var(--ink);
   }
-  button:hover { border-color: #b9c3cf; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .presets button:hover { border-color: #aebbca; }
+  .presets button.on { border-color: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
+  .presets button.primary { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; font-weight: 600; }
+  .presets button.primary:hover { background: #035f74; }
+
+  .field { margin-bottom: 15px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; color: var(--muted); margin-bottom: 5px; }
+  .field label b { color: var(--ink); font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .field input[type="range"] { width: 100%; accent-color: var(--accent-ink); height: 20px; margin: 0; }
+  .field input[type="number"] {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; font-size: 14px; color: var(--ink); background: #fff;
+  }
+  .field input[type="number"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sub { margin: 22px 0 16px; }
+
+  /* ---------- verdict ---------- */
   .verdict {
-    display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 12px;
-    border: 1px solid var(--line); margin-bottom: 16px;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 18px 18px 22px;
+    margin-bottom: 20px;
+    overflow: hidden;
   }
+  .verdict::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--muted); }
+  .verdict .line1 { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .verdict .badge {
-    font-weight: 700; letter-spacing: 0.04em; padding: 6px 12px; border-radius: 999px; color: #fff; font-size: 14px;
+    font-size: 19px; font-weight: 750; letter-spacing: .07em;
+    padding: 7px 14px; border-radius: 8px;
+    background: #eef1f5; color: var(--muted); border: 1px solid transparent;
   }
-  .verdict.GO .badge { background: var(--go); }
-  .verdict.CAUTION .badge { background: var(--caution); }
-  .verdict.NO-GO .badge { background: var(--stop); }
-  .verdict .why { color: var(--muted); font-size: 14px; }
-  .bar { position: relative; height: 14px; background: #e9eef4; border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
-  .bar .fill { height: 100%; background: var(--accent); width: 0%; transition: width .2s ease; }
-  .bar .reserve { position: absolute; top: 0; bottom: 0; border-left: 2px dashed #8592a3; }
-  .barlabel { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-  th { color: var(--muted); font-weight: 500; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 4px; }
-  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-  .kpi .k { font-size: 12px; color: var(--muted); }
-  .kpi .v { font-size: 20px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  ul.warn { margin: 14px 0 0; padding: 0; list-style: none; }
-  ul.warn li { border-left: 3px solid var(--caution); background: #fdf7ea; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; }
-  .compass { display: block; margin: 0 auto 6px; }
-  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 24px 32px; }
-  code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .verdict.GO { background: var(--go-tint); border-color: #bfe9d3; }
+  .verdict.GO::before { background: var(--go); }
+  .verdict.GO .badge { background: var(--go); color: #052e1c; }
+  .verdict.CAUTION { background: var(--caution-tint); border-color: #f6dcb2; }
+  .verdict.CAUTION::before { background: var(--caution); }
+  .verdict.CAUTION .badge { background: var(--caution); color: #3d2100; }
+  .verdict.NO-GO { background: var(--stop-tint); border-color: #f6cbc7; }
+  .verdict.NO-GO::before { background: var(--stop); }
+  .verdict.NO-GO .badge { background: var(--stop); color: #fff; }
+  .verdict .why { color: #3c4655; font-size: 15.5px; }
+
+  .bar { position: relative; height: 16px; background: #e9eef4; border-radius: 999px; margin: 16px 0 8px; }
+  .bar .fill { height: 100%; background: var(--accent-ink); width: 0%; border-radius: 999px; transition: width .18s ease, background .18s ease; }
+  .bar .reserve { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed #7a8697; }
+  .barlabel { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 14px; font-variant-numeric: tabular-nums; }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; background: #fff; }
+  .kpi .k { font-size: 12px; color: var(--muted); letter-spacing: .01em; }
+  .kpi .v { font-size: 23px; font-weight: 650; margin-top: 3px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .kpi.key { border-color: #cdeef5; background: #f2fbfd; }
+  .kpi.key .v { font-size: 25px; color: var(--accent-ink); }
+
+  ul.warn { margin: 18px 0 0; padding: 0; list-style: none; }
+  ul.warn li {
+    border-left: 3px solid var(--caution); background: #fdf7ea; padding: 9px 12px;
+    border-radius: 6px; margin-bottom: 8px; font-size: 14px; color: #4a3a1a;
+  }
+  ul.warn:empty { margin: 0; }
+
+  /* ---------- limits ---------- */
+  .limits h2 { margin-bottom: 12px; }
+  .limits ul { margin: 0; padding: 0; list-style: none; }
+  .limits li { display: flex; gap: 10px; font-size: 14px; color: #3c4655; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .limits li:last-child { border-bottom: 0; }
+  .limits li i { font-style: normal; color: var(--muted); flex: none; width: 15px; text-align: center; }
+  .limits p { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+  /* ---------- legs ---------- */
+  .legs .compass { display: block; margin: 0 auto 6px; }
+  .legend { display: flex; justify-content: center; gap: 18px; font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 20px; height: 0; border-top: 3px solid var(--accent-ink); }
+  .legend i.dash { border-top: 2px dashed var(--accent-ink); }
+  .legend i.wind { border-top: 3px solid #6b7686; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12.5px; letter-spacing: .02em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; }
+
+  pre.summary {
+    margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.65; color: #2b3644; white-space: pre-wrap; word-break: break-word;
+  }
+  footer { color: var(--muted); font-size: 12.5px; padding: 0 42px 26px; }
+  footer code { background: #e9eef4; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+
+  @media (max-width: 1500px) {
+    main { grid-template-columns: 400px minmax(0, 1fr) 440px; }
+  }
+  @media (max-width: 1180px) {
+    main { grid-template-columns: 1fr 1fr; }
+    .col.right { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  }
+  @media (max-width: 760px) {
+    header { flex-wrap: wrap; gap: 10px; padding: 18px 20px; }
+    .metas { display: none; }
+    main { grid-template-columns: 1fr; padding: 18px 20px 28px; }
+    .col.right { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr; }
+    footer { padding: 0 20px 24px; }
+  }
 </style>
 </head>
 <body>
+<div class="app">
 <header>
-  <h1>Sky<span>Budget</span></h1>
-  <p>Plan a drone flight in the wind and see the reserve before you launch. Out-and-back legs, real headwind arithmetic, and the wind speed at which your plan stops working.</p>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 19.4 21 12 16.6 4.6 21 12 2.6Z" fill="currentColor"/></svg>
+    <div>Sky<em>Budget</em></div>
+  </div>
+  <p class="tag">Plan a drone flight in the wind and see the reserve before you launch.</p>
+  <div class="metas">
+    <span>out-and-back</span><span class="dot">·</span>
+    <span>headwind arithmetic</span><span class="dot">·</span>
+    <span>MIT</span><span class="dot">·</span>
+    <span>runs offline</span>
+  </div>
 </header>
 
 <main>
-  <section class="card">
-    <h2>Aircraft</h2>
-    <div class="presets">
-      <button data-preset="mavic">90 Wh / 15 m/s</button>
-      <button data-preset="mini">40 Wh / 12 m/s</button>
-      <button data-preset="heavy">220 Wh / 18 m/s</button>
-    </div>
-    <div class="field">
-      <label>Usable battery <b><span id="batteryOut">90</span> Wh</b></label>
-      <input id="battery" type="range" min="10" max="400" step="5" value="90" />
-    </div>
-    <div class="field">
-      <label>Cruise speed <b><span id="cruiseOut">15</span> m/s</b></label>
-      <input id="cruise" type="range" min="4" max="30" step="0.5" value="15" />
-    </div>
-    <div class="field">
-      <label>Cruise power <b><span id="powerOut">250</span> W</b></label>
-      <input id="power" type="range" min="60" max="900" step="10" value="250" />
-    </div>
-    <div class="row">
-      <div class="field">
-        <label>Takeoff / climb <b>Wh</b></label>
-        <input id="overhead" type="number" min="0" max="40" step="0.5" value="3" />
+  <!-- left: inputs -->
+  <section class="col">
+    <div class="card">
+      <h2><span class="n">01</span> Aircraft <span class="rule"></span></h2>
+      <div class="presets" id="presets">
+        <button data-preset="mavic">90 Wh / 15 m/s</button>
+        <button data-preset="mini">40 Wh / 12 m/s</button>
+        <button data-preset="heavy">220 Wh / 18 m/s</button>
       </div>
       <div class="field">
-        <label>Reserve <b>%</b></label>
-        <input id="reserve" type="number" min="0" max="60" step="1" value="20" />
+        <label>Usable battery <b><span id="batteryOut">90</span> Wh</b></label>
+        <input id="battery" type="range" min="10" max="400" step="5" value="90" />
       </div>
-    </div>
+      <div class="field">
+        <label>Cruise speed <b><span id="cruiseOut">15</span> m/s</b></label>
+        <input id="cruise" type="range" min="4" max="30" step="0.5" value="15" />
+      </div>
+      <div class="field">
+        <label>Cruise power <b><span id="powerOut">250</span> W</b></label>
+        <input id="power" type="range" min="60" max="900" step="10" value="250" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Takeoff / climb <b>Wh</b></label>
+          <input id="overhead" type="number" min="0" max="40" step="0.5" value="3" />
+        </div>
+        <div class="field">
+          <label>Reserve <b>%</b></label>
+          <input id="reserve" type="number" min="0" max="60" step="1" value="20" />
+        </div>
+      </div>
 
-    <h2 style="margin-top:22px">Weather &amp; mission</h2>
-    <div class="field">
-      <label>Wind speed <b><span id="windOut">5</span> m/s</b></label>
-      <input id="wind" type="range" min="0" max="20" step="0.5" value="5" />
-    </div>
-    <div class="row">
+      <h2 class="sub"><span class="n">02</span> The day <span class="rule"></span></h2>
       <div class="field">
-        <label>Wind from <b>deg</b></label>
-        <input id="windDir" type="number" min="0" max="359" step="10" value="90" />
+        <label>Wind speed <b><span id="windOut">5</span> m/s</b></label>
+        <input id="wind" type="range" min="0" max="20" step="0.5" value="5" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Wind from <b>deg</b></label>
+          <input id="windDir" type="number" min="0" max="359" step="10" value="90" />
+        </div>
+        <div class="field">
+          <label>Course out <b>deg</b></label>
+          <input id="course" type="number" min="0" max="359" step="10" value="90" />
+        </div>
       </div>
       <div class="field">
-        <label>Course out <b>deg</b></label>
-        <input id="course" type="number" min="0" max="359" step="10" value="90" />
+        <label>Distance out <b><span id="distOut">3000</span> m</b></label>
+        <input id="distance" type="range" min="100" max="15000" step="100" value="3000" />
       </div>
-    </div>
-    <div class="field">
-      <label>Distance out <b><span id="distOut">3000</span> m</b></label>
-      <input id="distance" type="range" min="100" max="15000" step="100" value="3000" />
-    </div>
-    <div class="presets" style="margin-top:14px">
-      <button data-scenario="calm">Calm</button>
-      <button data-scenario="headwind">Headwind out</button>
-      <button data-scenario="gust">Gusty return</button>
-      <button class="primary" id="copy">Copy summary</button>
-      <button id="download">Plan JSON</button>
+
+      <h2 class="sub"><span class="n">03</span> Fly it <span class="rule"></span></h2>
+      <div class="presets tight">
+        <button data-scenario="calm">Calm</button>
+        <button data-scenario="headwind">Headwind out</button>
+        <button data-scenario="gust">Gusty return</button>
+      </div>
+      <div class="presets tight" style="margin-top:8px">
+        <button class="primary" id="copy">Copy summary</button>
+        <button id="download">Plan JSON</button>
+      </div>
     </div>
   </section>
 
-  <section>
-    <div class="card" style="margin-bottom:20px">
+  <!-- middle: verdict -->
+  <section class="col">
+    <div class="card">
+      <h2><span class="n">04</span> Verdict <span class="rule"></span></h2>
       <div class="verdict" id="verdict">
-        <span class="badge" id="badge">GO</span>
-        <span class="why" id="why"></span>
+        <div class="line1">
+          <span class="badge" id="badge">GO</span>
+          <span class="why" id="why"></span>
+        </div>
+        <div class="bar">
+          <div class="fill" id="fill"></div>
+          <div class="reserve" id="reserveMark"></div>
+        </div>
+        <div class="barlabel"><span id="usedLabel">0 Wh used</span><span id="budgetLabel">0 Wh budget</span></div>
       </div>
-      <div class="bar">
-        <div class="fill" id="fill"></div>
-        <div class="reserve" id="reserveMark"></div>
-      </div>
-      <div class="barlabel"><span id="usedLabel">0 Wh used</span><span id="budgetLabel">0 Wh budget</span></div>
 
       <div class="kpis">
         <div class="kpi"><div class="k">Ground speed out / back</div><div class="v" id="gsOut">–</div></div>
         <div class="kpi"><div class="k">Flight time</div><div class="v" id="time">–</div></div>
-        <div class="kpi"><div class="k">Max outbound at this wind</div><div class="v" id="maxOut">–</div></div>
-        <div class="kpi"><div class="k">Wind limit at this distance</div><div class="v" id="windLimit">–</div></div>
+        <div class="kpi key"><div class="k">Max outbound at this wind</div><div class="v" id="maxOut">–</div></div>
+        <div class="kpi key"><div class="k">Wind limit at this distance</div><div class="v" id="windLimit">–</div></div>
       </div>
 
       <ul class="warn" id="warnings"></ul>
     </div>
 
-    <div class="card">
-      <h2>Leg by leg</h2>
-      <svg class="compass" id="compass" width="220" height="220" viewBox="0 0 220 220" aria-label="wind and course">
+    <div class="card limits">
+      <h2>What it does not do <span class="rule"></span></h2>
+      <ul>
+        <li><i>·</i>Constant cruise power — no climb or gust power model</li>
+        <li><i>·</i>Straight out-and-back only; waypoint routes are not modelled</li>
+        <li><i>·</i>No live weather — wind is what the pilot enters</li>
+        <li><i>·</i>Not a legal or airworthiness tool</li>
+      </ul>
+      <p>SkyBudget is arithmetic, not autopilot: it does not talk to your aircraft and it does not know your local rules.</p>
+    </div>
+  </section>
+
+  <!-- right: legs + card -->
+  <section class="col right">
+    <div class="card legs">
+      <h2><span class="n">05</span> Leg by leg <span class="rule"></span></h2>
+      <svg class="compass" id="compass" width="236" height="236" viewBox="0 0 220 220" aria-label="wind and course">
         <circle cx="110" cy="110" r="96" fill="#fbfcfe" stroke="#dde3ea" />
         <circle cx="110" cy="110" r="64" fill="none" stroke="#eef1f5" />
-        <text x="110" y="24" text-anchor="middle" font-size="11" fill="#5b6675">N</text>
-        <text x="196" y="114" text-anchor="middle" font-size="11" fill="#5b6675">E</text>
-        <text x="110" y="204" text-anchor="middle" font-size="11" fill="#5b6675">S</text>
-        <text x="24" y="114" text-anchor="middle" font-size="11" fill="#5b6675">W</text>
-        <line id="courseLine" x1="110" y1="110" x2="110" y2="30" stroke="#1d4ed8" stroke-width="3" />
-        <line id="courseBack" x1="110" y1="110" x2="110" y2="190" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 4" />
-        <line id="windLine" x1="110" y1="110" x2="110" y2="40" stroke="#0f7b4f" stroke-width="3" marker-end="url(#arrow)" />
+        <text x="110" y="12" text-anchor="middle" font-size="11" fill="#5b6675">N</text>
+        <text x="211" y="114" text-anchor="middle" font-size="11" fill="#5b6675">E</text>
+        <text x="110" y="215" text-anchor="middle" font-size="11" fill="#5b6675">S</text>
+        <text x="9" y="114" text-anchor="middle" font-size="11" fill="#5b6675">W</text>
+        <line id="courseLine" x1="110" y1="110" x2="110" y2="30" stroke="#04738c" stroke-width="3" />
+        <line id="courseBack" x1="110" y1="110" x2="110" y2="190" stroke="#04738c" stroke-width="1.5" stroke-dasharray="4 4" />
+        <line id="windLine" x1="110" y1="18" x2="110" y2="52" stroke="#6b7686" stroke-width="2.5" marker-end="url(#arrow)" />
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="#0f7b4f" />
+            <path d="M0,0 L8,4 L0,8 z" fill="#6b7686" />
           </marker>
         </defs>
         <circle cx="110" cy="110" r="4" fill="#12171f" />
       </svg>
+      <div class="legend">
+        <span><i></i>Course out</span>
+        <span><i class="dash"></i>Return</span>
+        <span><i class="wind"></i>Wind</span>
+      </div>
       <table>
         <thead><tr><th>Leg</th><th class="num">Headwind</th><th class="num">Ground speed</th><th class="num">Time</th></tr></thead>
         <tbody>
@@ -204,13 +343,19 @@
         </tbody>
       </table>
     </div>
+
+    <div class="card">
+      <h2>Pre-flight card <span class="rule"></span></h2>
+      <pre class="summary" id="summary">–</pre>
+    </div>
   </section>
 </main>
 
 <footer>
-  SkyBudget is arithmetic, not autopilot: it does not talk to your aircraft and it does not know your local rules.
-  Fly inside the law you fly under. <code>Max outbound</code> assumes a straight out-and-back at constant cruise power.
+  Verdicts: <code>GO</code> under 85% of the usable budget, <code>CAUTION</code> to 100%, <code>NO-GO</code> past it or when wind leaves no usable ground speed.
+  Max outbound assumes a straight out-and-back at constant cruise power. Fly inside the law you fly under.
 </footer>
+</div>
 
 <script src="skybudget.js"></script>
 <script>
@@ -264,7 +409,7 @@
 
     var usedPct = Math.min(100, (p.usedWh / (p.availableWh / (1 - p.reservePct / 100))) * 100);
     $("fill").style.width = usedPct + "%";
-    $("fill").style.background = p.verdict === "GO" ? "#1d4ed8" : p.verdict === "CAUTION" ? "#c98a00" : "#a3231d";
+    $("fill").style.background = p.verdict === "GO" ? "#12b76a" : p.verdict === "CAUTION" ? "#f79009" : "#d92d20";
     $("reserveMark").style.left = (100 * (1 - p.input.reservePct / 100)) + "%";
     $("usedLabel").textContent = Math.round(p.usedWh) + " Wh used";
     $("budgetLabel").textContent = Math.round(p.availableWh) + " Wh usable + " + p.input.reservePct + "% in reserve";
@@ -280,6 +425,7 @@
     $("tgsBack").textContent = p.inbound.groundSpeed.toFixed(1) + " m/s";
     $("tOut").textContent = mmss(p.outbound.seconds);
     $("tBack").textContent = mmss(p.inbound.seconds);
+    $("summary").textContent = SkyBudget.formatSummary(p);
 
     var ul = $("warnings");
     ul.innerHTML = "";
@@ -298,8 +444,10 @@
     $("courseBack").setAttribute("x2", (110 + 80 * Math.sin(cb * Math.PI / 180)).toFixed(1));
     $("courseBack").setAttribute("y2", (110 - 80 * Math.cos(cb * Math.PI / 180)).toFixed(1));
     var wTo = (p.input.windFromDeg + 180) % 360;
-    $("windLine").setAttribute("x2", (110 + 80 * Math.sin(wTo * Math.PI / 180)).toFixed(1));
-    $("windLine").setAttribute("y2", (110 - 80 * Math.cos(wTo * Math.PI / 180)).toFixed(1));
+    $("windLine").setAttribute("x1", (110 + 92 * Math.sin(wTo * Math.PI / 180)).toFixed(1));
+    $("windLine").setAttribute("y1", (110 - 92 * Math.cos(wTo * Math.PI / 180)).toFixed(1));
+    $("windLine").setAttribute("x2", (110 + 58 * Math.sin(wTo * Math.PI / 180)).toFixed(1));
+    $("windLine").setAttribute("y2", (110 - 58 * Math.cos(wTo * Math.PI / 180)).toFixed(1));
   }
 
   ["battery", "cruise", "power", "overhead", "reserve", "wind", "windDir", "course", "distance"].forEach(function (id) {
@@ -311,6 +459,8 @@
       var p = b.getAttribute("data-preset");
       var map = { mavic: [90, 15, 250], mini: [40, 12, 120], heavy: [220, 18, 520] }[p];
       $("battery").value = map[0]; $("cruise").value = map[1]; $("power").value = map[2];
+      document.querySelectorAll("[data-preset]").forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
       render();
     });
   });
@@ -321,6 +471,8 @@
       if (s === "calm") { $("wind").value = 0; $("windDir").value = 90; $("distance").value = 6000; }
       if (s === "headwind") { $("wind").value = 7; $("windDir").value = 90; $("course").value = 90; $("distance").value = 3000; }
       if (s === "gust") { $("wind").value = 11; $("windDir").value = 270; $("course").value = 90; $("distance").value = 4000; }
+      document.querySelectorAll("[data-scenario]").forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
       render();
     });
   });
